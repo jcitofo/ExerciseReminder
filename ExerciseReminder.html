@@ -1,569 +1,553 @@
-<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
-<html>
+<!DOCTYPE html>
+<html lang="fr">
 <head>
-  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
-  <meta http-equiv="Content-Style-Type" content="text/css">
-  <title></title>
-  <meta name="Generator" content="Cocoa HTML Writer">
-  <meta name="CocoaVersion" content="2575.7">
-  <style type="text/css">
-    p.p1 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Helvetica}
-    p.p2 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Helvetica; min-height: 14.0px}
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ExerciseReminder - Rappel d'Exercices de Bureau</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #4e54c8;
+            --primary-dark: #3a3eb3;
+            --secondary: #8f94fb;
+            --light: #f8f9fa;
+            --dark: #343a40;
+            --success: #28a745;
+            --warning: #ffc107;
+            --danger: #dc3545;
+            --gray: #6c757d;
+            --border-radius: 12px;
+            --shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: #333;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            width: 100%;
+            max-width: 500px;
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            margin: 20px auto;
+        }
+
+        .status-bar {
+            background: var(--light);
+            padding: 10px 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #eaeaea;
+            font-size: 14px;
+            color: var(--gray);
+        }
+
+        .time-display {
+            font-weight: 600;
+        }
+
+        .header {
+            background: var(--primary);
+            color: white;
+            padding: 25px 20px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 15px;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 25px;
+        }
+
+        .section {
+            margin-bottom: 25px;
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+        }
+
+        .section-title i {
+            margin-right: 10px;
+        }
+
+        .time-picker {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            background: var(--light);
+            padding: 12px 15px;
+            border-radius: var(--border-radius);
+            transition: var(--transition);
+        }
+
+        .time-picker:hover {
+            background: #e9ecef;
+        }
+
+        .time-label {
+            font-size: 16px;
+            color: var(--dark);
+        }
+
+        .time-value {
+            font-weight: 600;
+            background: white;
+            padding: 8px 15px;
+            border-radius: var(--border-radius);
+            min-width: 100px;
+            text-align: center;
+            border: 1px solid #ced4da;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .time-value:hover {
+            border-color: var(--primary);
+        }
+
+        .toggle-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 25px 0;
+            padding: 15px;
+            background: var(--light);
+            border-radius: var(--border-radius);
+        }
+
+        .toggle-label {
+            font-size: 17px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+        }
+
+        .toggle-label i {
+            margin-right: 10px;
+            color: var(--primary);
+        }
+
+        .toggle {
+            position: relative;
+            display: inline-block;
+            width: 60px;
+            height: 30px;
+        }
+
+        .toggle input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: var(--transition);
+            border-radius: 34px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 22px;
+            width: 22px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: var(--transition);
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background-color: var(--success);
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(30px);
+        }
+
+        .button {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: var(--border-radius);
+            width: 100%;
+            font-size: 17px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            margin-top: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .button i {
+            margin-right: 10px;
+        }
+
+        .button:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+
+        .exercises {
+            background: var(--light);
+            border-radius: var(--border-radius);
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .exercise-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+            padding: 10px;
+            background: white;
+            border-radius: var(--border-radius);
+            transition: var(--transition);
+        }
+
+        .exercise-item:hover {
+            transform: translateX(5px);
+        }
+
+        .exercise-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            color: white;
+            font-weight: bold;
+        }
+
+        .exercise-text {
+            font-size: 15px;
+            flex: 1;
+        }
+
+        .timer-display {
+            text-align: center;
+            font-size: 14px;
+            color: var(--gray);
+            margin-top: 10px;
+        }
+
+        .notification {
+            position: fixed;
+            bottom: -150px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 90%;
+            max-width: 450px;
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 20px;
+            box-shadow: var(--shadow);
+            display: flex;
+            align-items: center;
+            transition: var(--transition);
+            z-index: 1000;
+        }
+
+        .notification.show {
+            bottom: 20px;
+        }
+
+        .notification-icon {
+            font-size: 28px;
+            margin-right: 15px;
+            color: var(--primary);
+        }
+
+        .notification-content {
+            flex: 1;
+        }
+
+        .notification-title {
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: var(--primary);
+        }
+
+        .notification-text {
+            font-size: 14px;
+            color: var(--gray);
+        }
+
+        .close-notification {
+            background: none;
+            border: none;
+            font-size: 22px;
+            color: var(--gray);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .close-notification:hover {
+            color: var(--dark);
+        }
+
+        .footer {
+            text-align: center;
+            color: white;
+            margin-top: 20px;
+            font-size: 14px;
+            opacity: 0.8;
+        }
+
+        @media (max-width: 500px) {
+            .container {
+                border-radius: 0;
+            }
+            
+            .content {
+                padding: 20px 15px;
+            }
+            
+            .time-picker {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .time-value {
+                margin-top: 10px;
+                width: 100%;
+            }
+        }
+
+        /* Animation pour les exercices */
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+    </style>
 </head>
 <body>
-<p class="p1">&lt;!DOCTYPE html&gt;</p>
-<p class="p1">&lt;html lang="fr"&gt;</p>
-<p class="p1">&lt;head&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;meta charset="UTF-8"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;title&gt;ExerciseReminder - Rappel d'Exercices de Bureau&lt;/title&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;style&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>:root {</p>
-<p class="p1"><span class="Apple-converted-space">            </span>--primary: #4e54c8;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>--primary-dark: #3a3eb3;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>--secondary: #8f94fb;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>--light: #f8f9fa;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>--dark: #343a40;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>--success: #28a745;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>--warning: #ffc107;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>--danger: #dc3545;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>--gray: #6c757d;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>--border-radius: 12px;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>--shadow: 0 4px 15px rgba(0, 0, 0, 0.1);</p>
-<p class="p1"><span class="Apple-converted-space">            </span>--transition: all 0.3s ease;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>* {</p>
-<p class="p1"><span class="Apple-converted-space">            </span>margin: 0;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>padding: 0;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>box-sizing: border-box;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>body {</p>
-<p class="p1"><span class="Apple-converted-space">            </span>background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);</p>
-<p class="p1"><span class="Apple-converted-space">            </span>color: #333;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>min-height: 100vh;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>display: flex;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>flex-direction: column;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>align-items: center;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>padding: 20px;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>.container {</p>
-<p class="p1"><span class="Apple-converted-space">            </span>background: white;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>width: 100%;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>max-width: 500px;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>border-radius: var(--border-radius);</p>
-<p class="p1"><span class="Apple-converted-space">            </span>overflow: hidden;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>box-shadow: var(--shadow);</p>
-<p class="p1"><span class="Apple-converted-space">            </span>margin: 20px auto;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>.status-bar {</p>
-<p class="p1"><span class="Apple-converted-space">            </span>background: var(--light);</p>
-<p class="p1"><span class="Apple-converted-space">            </span>padding: 10px 15px;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>display: flex;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>justify-content: space-between;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>align-items: center;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>border-bottom: 1px solid #eaeaea;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>font-size: 14px;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>color: var(--gray);</p>
-<p class="p1"><span class="Apple-converted-space">        </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>.time-display {</p>
-<p class="p1"><span class="Apple-converted-space">            </span>font-weight: 600;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>.header {</p>
-<p class="p1"><span class="Apple-converted-space">            </span>background: var(--primary);</p>
-<p class="p1"><span class="Apple-converted-space">            </span>color: white;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>padding: 25px 20px;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>text-align: center;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>.header h1 {</p>
-<p class="p1"><span class="Apple-converted-space">            </span>font-size: 24px;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>margin-bottom: 10px;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>.header p {</p>
-<p class="p1"><span class="Apple-converted-space">            </span>font-size: 15px;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>opacity: 0.9;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>.content {</p>
-<p class="p1"><span class="Apple-converted-space">            </span>padding: 25px;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>.section {</p>
-<p class="p1"><span class="Apple-converted-space">            </span>margin-bottom: 25px;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>.section-title {</p>
-<p class="p1"><span class="Apple-converted-space">            </span>font-size: 18px;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>font-weight: 600;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>margin-bottom: 15px;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>color: var(--primary);</p>
-<p class="p1"><span class="Apple-converted-space">            </span>display: flex;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>align-items: center;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>.section-title i {</p>
-<p class="p1"><span class="Apple-converted-space">            </span>margin-right: 10px;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>.time-picker {</p>
-<p class="p1"><span class="Apple-converted-space">            </span>display: flex;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>justify-content: space-between;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>align-items: center;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>margin-bottom: 15px;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>background: var(--light);</p>
-<p class="p1"><span class="Apple-converted-space">            </span>padding: 12px 15px;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>border-radius: var(--border-radius);</p>
-<p class="p1"><span class="Apple-converted-space">            </span>transition: var(--transition);</p>
-<p class="p1"><span class="Apple-converted-space">        </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>.time-picker:hover {</p>
-<p class="p1"><span class="Apple-converted-space">            </span>background: #e9ecef;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>.time-label {</p>
-<p class="p1"><span class="Apple-converted-space">            </span>font-size: 16px;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>color: var(--dark);</p>
-<p class="p1"><span class="Apple-converted-space">        </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>.time-value {</p>
-<p class="p1"><span class="Apple-converted-space">            </span>font-weight: 600;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>background: white;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>padding: 8px 15px;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>border-radius: var(--border-radius);</p>
-<p class="p1"><span class="Apple-converted-space">            </span>min-width: 100px;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>text-align: center;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>border: 1px solid #ced4da;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>cursor: pointer;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>transition: var(--transition);</p>
-<p class="p1"><span class="Apple-converted-space">        </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>.time-value:hover {</p>
-<p class="p1"><span class="Apple-converted-space">            </span>border-color: var(--primary);</p>
-<p class="p1"><span class="Apple-converted-space">        </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>.toggle-container {</p>
-<p class="p1"><span class="Apple-converted-space">            </span>display: flex;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>justify-content: space-between;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>align-items: center;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>margin: 25px 0;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>padding: 15px;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>background: var(--light);</p>
-<p class="p1"><span class="Apple-converted-space">            </span>border-radius: var(--border-radius);</p>
-<p class="p1"><span class="Apple-converted-space">        </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>.toggle-label {</p>
-<p class="p1"><span class="Apple-converted-space">            </span>font-size: 17px;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>font-weight: 500;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>display: flex;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>align-items: center;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>.toggle-label i {</p>
-<p class="p1"><span class="Apple-converted-space">            </span>margin-right: 10px;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>color: var(--primary);</p>
-<p class="p1"><span class="Apple-converted-space">        </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>.toggle {</p>
-<p class="p1"><span class="Apple-converted-space">            </span>position: relative;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>display: inline-block;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>width: 60px;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>height: 30px;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>.toggle input {</p>
-<p class="p1"><span class="Apple-converted-space">            </span>opacity: 0;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>width: 0;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>height: 0;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>.slider {</p>
-<p class="p1"><span class="Apple-converted-space">            </span>position: absolute;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>cursor: pointer;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>top: 0;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>left: 0;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>right: 0;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>bottom: 0;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>background-color: #ccc;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>transition: var(--transition);</p>
-<p class="p1"><span class="Apple-converted-space">            </span>border-radius: 34px;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>.slider:before {</p>
-<p class="p1"><span class="Apple-converted-space">            </span>position: absolute;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>content: "";</p>
-<p class="p1"><span class="Apple-converted-space">            </span>height: 22px;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>width: 22px;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>left: 4px;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>bottom: 4px;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>background-color: white;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>transition: var(--transition);</p>
-<p class="p1"><span class="Apple-converted-space">            </span>border-radius: 50%;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>input:checked + .slider {</p>
-<p class="p1"><span class="Apple-converted-space">            </span>background-color: var(--success);</p>
-<p class="p1"><span class="Apple-converted-space">        </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>input:checked + .slider:before {</p>
-<p class="p1"><span class="Apple-converted-space">            </span>transform: translateX(30px);</p>
-<p class="p1"><span class="Apple-converted-space">        </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>.button {</p>
-<p class="p1"><span class="Apple-converted-space">            </span>background: var(--primary);</p>
-<p class="p1"><span class="Apple-converted-space">            </span>color: white;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>border: none;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>padding: 15px;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>border-radius: var(--border-radius);</p>
-<p class="p1"><span class="Apple-converted-space">            </span>width: 100%;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>font-size: 17px;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>font-weight: 600;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>cursor: pointer;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>transition: var(--transition);</p>
-<p class="p1"><span class="Apple-converted-space">            </span>margin-top: 10px;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>display: flex;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>justify-content: center;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>align-items: center;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>.button i {</p>
-<p class="p1"><span class="Apple-converted-space">            </span>margin-right: 10px;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>.button:hover {</p>
-<p class="p1"><span class="Apple-converted-space">            </span>background: var(--primary-dark);</p>
-<p class="p1"><span class="Apple-converted-space">            </span>transform: translateY(-2px);</p>
-<p class="p1"><span class="Apple-converted-space">        </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>.exercises {</p>
-<p class="p1"><span class="Apple-converted-space">            </span>background: var(--light);</p>
-<p class="p1"><span class="Apple-converted-space">            </span>border-radius: var(--border-radius);</p>
-<p class="p1"><span class="Apple-converted-space">            </span>padding: 20px;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>margin-top: 20px;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>.exercise-item {</p>
-<p class="p1"><span class="Apple-converted-space">            </span>display: flex;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>align-items: center;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>margin-bottom: 15px;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>padding: 10px;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>background: white;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>border-radius: var(--border-radius);</p>
-<p class="p1"><span class="Apple-converted-space">            </span>transition: var(--transition);</p>
-<p class="p1"><span class="Apple-converted-space">        </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>.exercise-item:hover {</p>
-<p class="p1"><span class="Apple-converted-space">            </span>transform: translateX(5px);</p>
-<p class="p1"><span class="Apple-converted-space">        </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>.exercise-icon {</p>
-<p class="p1"><span class="Apple-converted-space">            </span>width: 40px;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>height: 40px;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>background: var(--primary);</p>
-<p class="p1"><span class="Apple-converted-space">            </span>border-radius: 50%;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>display: flex;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>align-items: center;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>justify-content: center;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>margin-right: 15px;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>color: white;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>font-weight: bold;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>.exercise-text {</p>
-<p class="p1"><span class="Apple-converted-space">            </span>font-size: 15px;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>flex: 1;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>.timer-display {</p>
-<p class="p1"><span class="Apple-converted-space">            </span>text-align: center;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>font-size: 14px;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>color: var(--gray);</p>
-<p class="p1"><span class="Apple-converted-space">            </span>margin-top: 10px;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>.notification {</p>
-<p class="p1"><span class="Apple-converted-space">            </span>position: fixed;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>bottom: -150px;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>left: 50%;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>transform: translateX(-50%);</p>
-<p class="p1"><span class="Apple-converted-space">            </span>width: 90%;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>max-width: 450px;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>background: white;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>border-radius: var(--border-radius);</p>
-<p class="p1"><span class="Apple-converted-space">            </span>padding: 20px;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>box-shadow: var(--shadow);</p>
-<p class="p1"><span class="Apple-converted-space">            </span>display: flex;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>align-items: center;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>transition: var(--transition);</p>
-<p class="p1"><span class="Apple-converted-space">            </span>z-index: 1000;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>.notification.show {</p>
-<p class="p1"><span class="Apple-converted-space">            </span>bottom: 20px;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>.notification-icon {</p>
-<p class="p1"><span class="Apple-converted-space">            </span>font-size: 28px;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>margin-right: 15px;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>color: var(--primary);</p>
-<p class="p1"><span class="Apple-converted-space">        </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>.notification-content {</p>
-<p class="p1"><span class="Apple-converted-space">            </span>flex: 1;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>.notification-title {</p>
-<p class="p1"><span class="Apple-converted-space">            </span>font-weight: 600;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>margin-bottom: 5px;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>color: var(--primary);</p>
-<p class="p1"><span class="Apple-converted-space">        </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>.notification-text {</p>
-<p class="p1"><span class="Apple-converted-space">            </span>font-size: 14px;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>color: var(--gray);</p>
-<p class="p1"><span class="Apple-converted-space">        </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>.close-notification {</p>
-<p class="p1"><span class="Apple-converted-space">            </span>background: none;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>border: none;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>font-size: 22px;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>color: var(--gray);</p>
-<p class="p1"><span class="Apple-converted-space">            </span>cursor: pointer;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>transition: var(--transition);</p>
-<p class="p1"><span class="Apple-converted-space">        </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>.close-notification:hover {</p>
-<p class="p1"><span class="Apple-converted-space">            </span>color: var(--dark);</p>
-<p class="p1"><span class="Apple-converted-space">        </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>.footer {</p>
-<p class="p1"><span class="Apple-converted-space">            </span>text-align: center;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>color: white;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>margin-top: 20px;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>font-size: 14px;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>opacity: 0.8;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>@media (max-width: 500px) {</p>
-<p class="p1"><span class="Apple-converted-space">            </span>.container {</p>
-<p class="p1"><span class="Apple-converted-space">                </span>border-radius: 0;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>}</p>
-<p class="p2"><span class="Apple-converted-space">            </span></p>
-<p class="p1"><span class="Apple-converted-space">            </span>.content {</p>
-<p class="p1"><span class="Apple-converted-space">                </span>padding: 20px 15px;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>}</p>
-<p class="p2"><span class="Apple-converted-space">            </span></p>
-<p class="p1"><span class="Apple-converted-space">            </span>.time-picker {</p>
-<p class="p1"><span class="Apple-converted-space">                </span>flex-direction: column;</p>
-<p class="p1"><span class="Apple-converted-space">                </span>align-items: flex-start;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>}</p>
-<p class="p2"><span class="Apple-converted-space">            </span></p>
-<p class="p1"><span class="Apple-converted-space">            </span>.time-value {</p>
-<p class="p1"><span class="Apple-converted-space">                </span>margin-top: 10px;</p>
-<p class="p1"><span class="Apple-converted-space">                </span>width: 100%;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>}</p>
-<p class="p1"><span class="Apple-converted-space">        </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>/* Animation pour les exercices */</p>
-<p class="p1"><span class="Apple-converted-space">        </span>@keyframes pulse {</p>
-<p class="p1"><span class="Apple-converted-space">            </span>0% { transform: scale(1); }</p>
-<p class="p1"><span class="Apple-converted-space">            </span>50% { transform: scale(1.05); }</p>
-<p class="p1"><span class="Apple-converted-space">            </span>100% { transform: scale(1); }</p>
-<p class="p1"><span class="Apple-converted-space">        </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>.pulse {</p>
-<p class="p1"><span class="Apple-converted-space">            </span>animation: pulse 2s infinite;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>}</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;/style&gt;</p>
-<p class="p1">&lt;/head&gt;</p>
-<p class="p1">&lt;body&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="container"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="status-bar"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="time-display" id="currentTime"&gt;14:30&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="status-icons"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                </span>&lt;span&gt;📶&lt;/span&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                </span>&lt;span&gt;🔋 &lt;span id="batteryLevel"&gt;85%&lt;/span&gt;&lt;/span&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
-<p class="p2"><span class="Apple-converted-space">        </span></p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="header"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;h1&gt;&lt;i class="fas fa-dumbbell"&gt;&lt;/i&gt; ExerciseReminder&lt;/h1&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;p&gt;Rappels d'exercices pendant les heures de bureau&lt;/p&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
-<p class="p2"><span class="Apple-converted-space">        </span></p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="content"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="section"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                </span>&lt;div class="section-title"&gt;&lt;i class="fas fa-business-time"&gt;&lt;/i&gt; Heures de bureau&lt;/div&gt;</p>
-<p class="p2"><span class="Apple-converted-space">                </span></p>
-<p class="p1"><span class="Apple-converted-space">                </span>&lt;div class="time-picker"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                    </span>&lt;div class="time-label"&gt;Heure de début:&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                    </span>&lt;div class="time-value" id="startTime"&gt;09:00&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                </span>&lt;/div&gt;</p>
-<p class="p2"><span class="Apple-converted-space">                </span></p>
-<p class="p1"><span class="Apple-converted-space">                </span>&lt;div class="time-picker"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                    </span>&lt;div class="time-label"&gt;Heure de fin:&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                    </span>&lt;div class="time-value" id="endTime"&gt;17:00&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
-<p class="p2"><span class="Apple-converted-space">            </span></p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="toggle-container"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                </span>&lt;div class="toggle-label"&gt;&lt;i class="fas fa-bell"&gt;&lt;/i&gt; Activer les rappels&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                </span>&lt;label class="toggle"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                    </span>&lt;input type="checkbox" id="reminderToggle" checked&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                    </span>&lt;span class="slider"&gt;&lt;/span&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                </span>&lt;/label&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
-<p class="p2"><span class="Apple-converted-space">            </span></p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;button class="button" id="saveButton"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                </span>&lt;i class="fas fa-save"&gt;&lt;/i&gt; Enregistrer les paramètres</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;/button&gt;</p>
-<p class="p2"><span class="Apple-converted-space">            </span></p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="exercises"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                </span>&lt;div class="section-title"&gt;&lt;i class="fas fa-running"&gt;&lt;/i&gt; Exercices pour les genoux&lt;/div&gt;</p>
-<p class="p2"><span class="Apple-converted-space">                </span></p>
-<p class="p1"><span class="Apple-converted-space">                </span>&lt;div class="exercise-item"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                    </span>&lt;div class="exercise-icon"&gt;1&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                    </span>&lt;div class="exercise-text"&gt;Extensions de jambes (assis sur votre chaise)&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                </span>&lt;/div&gt;</p>
-<p class="p2"><span class="Apple-converted-space">                </span></p>
-<p class="p1"><span class="Apple-converted-space">                </span>&lt;div class="exercise-item"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                    </span>&lt;div class="exercise-icon"&gt;2&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                    </span>&lt;div class="exercise-text"&gt;Flexions légères (en vous tenant à votre bureau)&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                </span>&lt;/div&gt;</p>
-<p class="p2"><span class="Apple-converted-space">                </span></p>
-<p class="p1"><span class="Apple-converted-space">                </span>&lt;div class="exercise-item"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                    </span>&lt;div class="exercise-icon"&gt;3&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                    </span>&lt;div class="exercise-text"&gt;Rotation des chevilles pour améliorer la circulation&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                </span>&lt;/div&gt;</p>
-<p class="p2"><span class="Apple-converted-space">                </span></p>
-<p class="p1"><span class="Apple-converted-space">                </span>&lt;div class="exercise-item"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                    </span>&lt;div class="exercise-icon"&gt;4&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                    </span>&lt;div class="exercise-text"&gt;Marcher sur place pendant quelques minutes&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                </span>&lt;/div&gt;</p>
-<p class="p2"><span class="Apple-converted-space">                </span></p>
-<p class="p1"><span class="Apple-converted-space">                </span>&lt;div class="timer-display" id="nextReminder"&gt;Prochain rappel: 15:00&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
-<p class="p2"><span class="Apple-converted-space">    </span></p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="notification" id="notification"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="notification-icon"&gt;&lt;i class="fas fa-bell"&gt;&lt;/i&gt;&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="notification-content"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="notification-title"&gt;Il est temps de faire des exercices!&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="notification-text"&gt;Levez-vous et faites 5 minutes d'exercices pour vos genoux.&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;button class="close-notification" id="closeNotification"&gt;×&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
-<p class="p2"><span class="Apple-converted-space">    </span></p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="footer"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;p&gt;ExerciseReminder &amp;copy; 2025 - Développé pour Samsung S24&lt;/p&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;script&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>// Mise à jour de l'heure et de la batterie</p>
-<p class="p1"><span class="Apple-converted-space">        </span>function updateTime() {</p>
-<p class="p1"><span class="Apple-converted-space">            </span>const now = new Date();</p>
-<p class="p1"><span class="Apple-converted-space">            </span>const hours = now.getHours().toString().padStart(2, '0');</p>
-<p class="p1"><span class="Apple-converted-space">            </span>const minutes = now.getMinutes().toString().padStart(2, '0');</p>
-<p class="p1"><span class="Apple-converted-space">            </span>document.getElementById('currentTime').textContent = `${hours}:${minutes}`;</p>
-<p class="p2"><span class="Apple-converted-space">            </span></p>
-<p class="p1"><span class="Apple-converted-space">            </span>// Mise à jour de la prédiction du prochain rappel</p>
-<p class="p1"><span class="Apple-converted-space">            </span>const nextHour = (now.getHours() + 1) % 24;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>document.getElementById('nextReminder').textContent = `Prochain rappel: ${nextHour.toString().padStart(2, '0')}:00`;</p>
-<p class="p2"><span class="Apple-converted-space">            </span></p>
-<p class="p1"><span class="Apple-converted-space">            </span>// Vérifier si c'est l'heure pour une notification</p>
-<p class="p1"><span class="Apple-converted-space">            </span>if (minutes === '00' &amp;&amp; document.getElementById('reminderToggle').checked) {</p>
-<p class="p1"><span class="Apple-converted-space">                </span>showNotification();</p>
-<p class="p1"><span class="Apple-converted-space">            </span>}</p>
-<p class="p1"><span class="Apple-converted-space">        </span>}</p>
-<p class="p2"><span class="Apple-converted-space">        </span></p>
-<p class="p1"><span class="Apple-converted-space">        </span>// Simulation du niveau de batterie</p>
-<p class="p1"><span class="Apple-converted-space">        </span>function updateBattery() {</p>
-<p class="p1"><span class="Apple-converted-space">            </span>const batteryLevel = Math.floor(Math.random() * 30) + 70; // Entre 70% et 100%</p>
-<p class="p1"><span class="Apple-converted-space">            </span>document.getElementById('batteryLevel').textContent = `${batteryLevel}%`;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>}</p>
-<p class="p2"><span class="Apple-converted-space">        </span></p>
-<p class="p1"><span class="Apple-converted-space">        </span>setInterval(updateTime, 60000);</p>
-<p class="p1"><span class="Apple-converted-space">        </span>setInterval(updateBattery, 60000);</p>
-<p class="p1"><span class="Apple-converted-space">        </span>updateTime();</p>
-<p class="p1"><span class="Apple-converted-space">        </span>updateBattery();</p>
-<p class="p2"><span class="Apple-converted-space">        </span></p>
-<p class="p1"><span class="Apple-converted-space">        </span>// Simulation de notification</p>
-<p class="p1"><span class="Apple-converted-space">        </span>function showNotification() {</p>
-<p class="p1"><span class="Apple-converted-space">            </span>const notification = document.getElementById('notification');</p>
-<p class="p1"><span class="Apple-converted-space">            </span>notification.classList.add('show');</p>
-<p class="p2"><span class="Apple-converted-space">            </span></p>
-<p class="p1"><span class="Apple-converted-space">            </span>// Animation de pulse sur les exercices</p>
-<p class="p1"><span class="Apple-converted-space">            </span>document.querySelectorAll('.exercise-item').forEach(item =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">                </span>item.classList.add('pulse');</p>
-<p class="p1"><span class="Apple-converted-space">            </span>});</p>
-<p class="p2"><span class="Apple-converted-space">            </span></p>
-<p class="p1"><span class="Apple-converted-space">            </span>// Simulation de vibration</p>
-<p class="p1"><span class="Apple-converted-space">            </span>if (navigator.vibrate) {</p>
-<p class="p1"><span class="Apple-converted-space">                </span>navigator.vibrate([200, 100, 200]);</p>
-<p class="p1"><span class="Apple-converted-space">            </span>}</p>
-<p class="p2"><span class="Apple-converted-space">            </span></p>
-<p class="p1"><span class="Apple-converted-space">            </span>// Cacher automatiquement après 10 secondes</p>
-<p class="p1"><span class="Apple-converted-space">            </span>setTimeout(() =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">                </span>notification.classList.remove('show');</p>
-<p class="p1"><span class="Apple-converted-space">                </span>document.querySelectorAll('.exercise-item').forEach(item =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">                    </span>item.classList.remove('pulse');</p>
-<p class="p1"><span class="Apple-converted-space">                </span>});</p>
-<p class="p1"><span class="Apple-converted-space">            </span>}, 10000);</p>
-<p class="p1"><span class="Apple-converted-space">        </span>}</p>
-<p class="p2"><span class="Apple-converted-space">        </span></p>
-<p class="p1"><span class="Apple-converted-space">        </span>// Fermeture de la notification</p>
-<p class="p1"><span class="Apple-converted-space">        </span>document.getElementById('closeNotification').addEventListener('click', function() {</p>
-<p class="p1"><span class="Apple-converted-space">            </span>document.getElementById('notification').classList.remove('show');</p>
-<p class="p1"><span class="Apple-converted-space">            </span>document.querySelectorAll('.exercise-item').forEach(item =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">                </span>item.classList.remove('pulse');</p>
-<p class="p1"><span class="Apple-converted-space">            </span>});</p>
-<p class="p1"><span class="Apple-converted-space">        </span>});</p>
-<p class="p2"><span class="Apple-converted-space">        </span></p>
-<p class="p1"><span class="Apple-converted-space">        </span>// Simulation du bouton Enregistrer</p>
-<p class="p1"><span class="Apple-converted-space">        </span>document.getElementById('saveButton').addEventListener('click', function() {</p>
-<p class="p1"><span class="Apple-converted-space">            </span>this.innerHTML = '&lt;i class="fas fa-check"&gt;&lt;/i&gt; Paramètres enregistrés!';</p>
-<p class="p1"><span class="Apple-converted-space">            </span>this.style.background = 'var(--success)';</p>
-<p class="p2"><span class="Apple-converted-space">            </span></p>
-<p class="p1"><span class="Apple-converted-space">            </span>setTimeout(() =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">                </span>this.innerHTML = '&lt;i class="fas fa-save"&gt;&lt;/i&gt; Enregistrer les paramètres';</p>
-<p class="p1"><span class="Apple-converted-space">                </span>this.style.background = 'var(--primary)';</p>
-<p class="p1"><span class="Apple-converted-space">            </span>}, 2000);</p>
-<p class="p1"><span class="Apple-converted-space">        </span>});</p>
-<p class="p2"><span class="Apple-converted-space">        </span></p>
-<p class="p1"><span class="Apple-converted-space">        </span>// Changement des valeurs de temps</p>
-<p class="p1"><span class="Apple-converted-space">        </span>const timeValues = document.querySelectorAll('.time-value');</p>
-<p class="p1"><span class="Apple-converted-space">        </span>timeValues.forEach(element =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">            </span>element.addEventListener('click', function() {</p>
-<p class="p1"><span class="Apple-converted-space">                </span>const currentTime = this.textContent;</p>
-<p class="p1"><span class="Apple-converted-space">                </span>const hours = parseInt(currentTime.split(':')[0]);</p>
-<p class="p1"><span class="Apple-converted-space">                </span>const minutes = parseInt(currentTime.split(':')[1]);</p>
-<p class="p2"><span class="Apple-converted-space">                </span></p>
-<p class="p1"><span class="Apple-converted-space">                </span>// Simulation d'un sélecteur de temps</p>
-<p class="p1"><span class="Apple-converted-space">                </span>const newHours = (hours + 1) % 24;</p>
-<p class="p1"><span class="Apple-converted-space">                </span>this.textContent = `${newHours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}`;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>});</p>
-<p class="p1"><span class="Apple-converted-space">        </span>});</p>
-<p class="p2"><span class="Apple-converted-space">        </span></p>
-<p class="p1"><span class="Apple-converted-space">        </span>// Simulation de la bascule</p>
-<p class="p1"><span class="Apple-converted-space">        </span>document.getElementById('reminderToggle').addEventListener('change', function() {</p>
-<p class="p1"><span class="Apple-converted-space">            </span>if (this.checked) {</p>
-<p class="p1"><span class="Apple-converted-space">                </span>document.querySelector('.toggle-label').innerHTML = '&lt;i class="fas fa-bell"&gt;&lt;/i&gt; Activer les rappels';</p>
-<p class="p1"><span class="Apple-converted-space">            </span>} else {</p>
-<p class="p1"><span class="Apple-converted-space">                </span>document.querySelector('.toggle-label').innerHTML = '&lt;i class="fas fa-bell-slash"&gt;&lt;/i&gt; Activer les rappels';</p>
-<p class="p1"><span class="Apple-converted-space">            </span>}</p>
-<p class="p1"><span class="Apple-converted-space">        </span>});</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;/script&gt;</p>
-<p class="p1">&lt;/body&gt;</p>
-<p class="p1">&lt;/html&gt;</p>
+    <div class="container">
+        <div class="status-bar">
+            <div class="time-display" id="currentTime">14:30</div>
+            <div class="status-icons">
+                <span>📶</span>
+                <span>🔋 <span id="batteryLevel">85%</span></span>
+            </div>
+        </div>
+        
+        <div class="header">
+            <h1><i class="fas fa-dumbbell"></i> ExerciseReminder</h1>
+            <p>Rappels d'exercices pendant les heures de bureau</p>
+        </div>
+        
+        <div class="content">
+            <div class="section">
+                <div class="section-title"><i class="fas fa-business-time"></i> Heures de bureau</div>
+                
+                <div class="time-picker">
+                    <div class="time-label">Heure de début:</div>
+                    <div class="time-value" id="startTime">09:00</div>
+                </div>
+                
+                <div class="time-picker">
+                    <div class="time-label">Heure de fin:</div>
+                    <div class="time-value" id="endTime">17:00</div>
+                </div>
+            </div>
+            
+            <div class="toggle-container">
+                <div class="toggle-label"><i class="fas fa-bell"></i> Activer les rappels</div>
+                <label class="toggle">
+                    <input type="checkbox" id="reminderToggle" checked>
+                    <span class="slider"></span>
+                </label>
+            </div>
+            
+            <button class="button" id="saveButton">
+                <i class="fas fa-save"></i> Enregistrer les paramètres
+            </button>
+            
+            <div class="exercises">
+                <div class="section-title"><i class="fas fa-running"></i> Exercices pour les genoux</div>
+                
+                <div class="exercise-item">
+                    <div class="exercise-icon">1</div>
+                    <div class="exercise-text">Extensions de jambes (assis sur votre chaise)</div>
+                </div>
+                
+                <div class="exercise-item">
+                    <div class="exercise-icon">2</div>
+                    <div class="exercise-text">Flexions légères (en vous tenant à votre bureau)</div>
+                </div>
+                
+                <div class="exercise-item">
+                    <div class="exercise-icon">3</div>
+                    <div class="exercise-text">Rotation des chevilles pour améliorer la circulation</div>
+                </div>
+                
+                <div class="exercise-item">
+                    <div class="exercise-icon">4</div>
+                    <div class="exercise-text">Marcher sur place pendant quelques minutes</div>
+                </div>
+                
+                <div class="timer-display" id="nextReminder">Prochain rappel: 15:00</div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="notification" id="notification">
+        <div class="notification-icon"><i class="fas fa-bell"></i></div>
+        <div class="notification-content">
+            <div class="notification-title">Il est temps de faire des exercices!</div>
+            <div class="notification-text">Levez-vous et faites 5 minutes d'exercices pour vos genoux.</div>
+        </div>
+        <button class="close-notification" id="closeNotification">×</button>
+    </div>
+    
+    <div class="footer">
+        <p>ExerciseReminder &copy; 2025 - Développé pour Samsung S24</p>
+    </div>
+
+    <script>
+        // Mise à jour de l'heure et de la batterie
+        function updateTime() {
+            const now = new Date();
+            const hours = now.getHours().toString().padStart(2, '0');
+            const minutes = now.getMinutes().toString().padStart(2, '0');
+            document.getElementById('currentTime').textContent = `${hours}:${minutes}`;
+            
+            // Mise à jour de la prédiction du prochain rappel
+            const nextHour = (now.getHours() + 1) % 24;
+            document.getElementById('nextReminder').textContent = `Prochain rappel: ${nextHour.toString().padStart(2, '0')}:00`;
+            
+            // Vérifier si c'est l'heure pour une notification
+            if (minutes === '00' && document.getElementById('reminderToggle').checked) {
+                showNotification();
+            }
+        }
+        
+        // Simulation du niveau de batterie
+        function updateBattery() {
+            const batteryLevel = Math.floor(Math.random() * 30) + 70; // Entre 70% et 100%
+            document.getElementById('batteryLevel').textContent = `${batteryLevel}%`;
+        }
+        
+        setInterval(updateTime, 60000);
+        setInterval(updateBattery, 60000);
+        updateTime();
+        updateBattery();
+        
+        // Simulation de notification
+        function showNotification() {
+            const notification = document.getElementById('notification');
+            notification.classList.add('show');
+            
+            // Animation de pulse sur les exercices
+            document.querySelectorAll('.exercise-item').forEach(item => {
+                item.classList.add('pulse');
+            });
+            
+            // Simulation de vibration
+            if (navigator.vibrate) {
+                navigator.vibrate([200, 100, 200]);
+            }
+            
+            // Cacher automatiquement après 10 secondes
+            setTimeout(() => {
+                notification.classList.remove('show');
+                document.querySelectorAll('.exercise-item').forEach(item => {
+                    item.classList.remove('pulse');
+                });
+            }, 10000);
+        }
+        
+        // Fermeture de la notification
+        document.getElementById('closeNotification').addEventListener('click', function() {
+            document.getElementById('notification').classList.remove('show');
+            document.querySelectorAll('.exercise-item').forEach(item => {
+                item.classList.remove('pulse');
+            });
+        });
+        
+        // Simulation du bouton Enregistrer
+        document.getElementById('saveButton').addEventListener('click', function() {
+            this.innerHTML = '<i class="fas fa-check"></i> Paramètres enregistrés!';
+            this.style.background = 'var(--success)';
+            
+            setTimeout(() => {
+                this.innerHTML = '<i class="fas fa-save"></i> Enregistrer les paramètres';
+                this.style.background = 'var(--primary)';
+            }, 2000);
+        });
+        
+        // Changement des valeurs de temps
+        const timeValues = document.querySelectorAll('.time-value');
+        timeValues.forEach(element => {
+            element.addEventListener('click', function() {
+                const currentTime = this.textContent;
+                const hours = parseInt(currentTime.split(':')[0]);
+                const minutes = parseInt(currentTime.split(':')[1]);
+                
+                // Simulation d'un sélecteur de temps
+                const newHours = (hours + 1) % 24;
+                this.textContent = `${newHours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}`;
+            });
+        });
+        
+        // Simulation de la bascule
+        document.getElementById('reminderToggle').addEventListener('change', function() {
+            if (this.checked) {
+                document.querySelector('.toggle-label').innerHTML = '<i class="fas fa-bell"></i> Activer les rappels';
+            } else {
+                document.querySelector('.toggle-label').innerHTML = '<i class="fas fa-bell-slash"></i> Activer les rappels';
+            }
+        });
+    </script>
 </body>
 </html>
